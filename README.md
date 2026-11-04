@@ -24,16 +24,15 @@ fifteen years, wrapped so an agent can hold the remote.
 It is the closest thing to a Jarvis for your living room that you can set up in
 five minutes, on devices you already have.
 
-[Install](docs/INSTALL.md) · [Tutorial](docs/TUTORIAL.md) · [What it can do](docs/RECIPES.md) · [Use with an AI agent](docs/AGENTS.md) · [How it works](docs/HOW-IT-WORKS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Leia em português](README.pt-BR.md)
+[![Upload Python Package](https://github.com/cyberpunk2183/adb-ai/actions/workflows/python-publish.yml/badge.svg)](https://github.com/cyberpunk2183/adb-ai/actions/workflows/python-publish.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
+<!-- [![PyPI](https://img.shields.io/pypi/v/adb-ai.svg)](https://pypi.org/project/adb-ai/) — uncomment once the package is published to PyPI -->
+
+[Install](#quick-start) · [Plug it into your agent](#plug-it-into-your-agent) · [Commands](#commands) · [Tutorial](docs/TUTORIAL.md) · [What it can do](docs/RECIPES.md) · [Use with an AI agent](docs/AGENTS.md) · [How it works](docs/HOW-IT-WORKS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Leia em português](README.pt-BR.md)
 
 ![adb-ai in a terminal: scan the network, connect to the TV, open YouTube, check that it is playing](docs/img/hero.svg)
-
-### See it drive two devices at once
-
-The agent searches YouTube for "eminem" on the TV while, on the phone, it opens
-Termux, runs `pkg update`, and sets a 15-minute timer — all from one session.
-
-![adb-ai driving a TV and a phone at the same time: a YouTube search on the TV, Termux and a timer on the phone](docs/img/adb-ai-demo.gif)
 
 One dependency-free Python package, identical on Windows, Linux, macOS and
 Termux, with three ways in:
@@ -47,79 +46,41 @@ Termux, with three ways in:
 
 ## It really works like that
 
-A TV's launcher, a phone's calculator driven only by taps, and a timer set from
-the command line — all captured through ADB-AI itself:
+The agent searches YouTube for "eminem" on the TV while, on the phone, it opens
+Termux, runs `pkg update`, and sets a 15-minute timer — all from one session:
 
-| | |
-|---|---|
-| ![Android TV home screen](docs/img/demo-tv-home.png) | ![Calculator showing 144 divided by 12](docs/img/demo-phone-calculator.png) |
-| The TV menu you drive with `home`, `down`, `ok` | `144 ÷ 12`, typed with `adb-ai tap` |
-| ![Clock app counting down from ten minutes](docs/img/demo-phone-timer.png) | ![A note typed into the notes app](docs/img/demo-phone-note.png) |
-| `adb-ai timer 10m --label ADB-AI` | `adb-ai text` into a new note |
+![adb-ai driving a TV and a phone at the same time: a YouTube search on the TV, Termux and a timer on the phone](docs/img/adb-ai-demo.gif)
 
-## Requirements
+<!-- TODO: GIF demo: pedido no agente → TV reagindo -->
 
-**Python 3.9+** and the **`adb` binary**. That is all — `requirements.txt` is
-deliberately empty of packages, because everything here is standard library.
-But **adb is not a Python package**, so `pip` cannot install it:
+A TV's launcher, a phone's calculator driven only by taps, a timer set from the
+command line, and a note typed into the notes app — all captured through ADB-AI
+itself:
 
-| System | Command |
-|---|---|
-| Termux | `pkg install android-tools` |
-| Debian/Ubuntu | `sudo apt install adb` |
-| Fedora | `sudo dnf install android-tools` |
-| Arch | `sudo pacman -S android-tools` |
-| macOS | `brew install android-platform-tools` |
-| Windows | `winget install Google.PlatformTools` |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/img/demo-tv-home.png" height="360" alt="Android TV home screen"><br>
+      The TV menu you drive with <code>home</code>, <code>down</code>, <code>ok</code>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/img/demo-phone-calculator.png" height="360" alt="Calculator showing 144 divided by 12"><br>
+      <code>144 ÷ 12</code>, typed with <code>adb-ai tap</code>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/img/demo-phone-timer.png" height="360" alt="Clock app counting down from ten minutes"><br>
+      <code>adb-ai timer 10m --label ADB-AI</code>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/img/demo-phone-note.png" height="360" alt="A note typed into the notes app"><br>
+      <code>adb-ai text</code> into a new note
+    </td>
+  </tr>
+</table>
 
-**Optional: `scrcpy`**, and only for `adb-ai mirror` and `adb-ai record` —
-watching the screen live in a window. Nothing else needs it.
-
-| System | Command |
-|---|---|
-| Debian/Ubuntu | `sudo apt install scrcpy` |
-| Fedora | `sudo dnf install scrcpy` |
-| Arch | `sudo pacman -S scrcpy` |
-| macOS | `brew install scrcpy` |
-| Windows | `winget install Genymobile.scrcpy` |
-| Termux | **not supported** — see below |
-
-**Optional: `ffmpeg`**, for agents. With it, a screenshot that would be
-megabytes is scaled down before the model sees it — the picture arrives sooner
-and says the same thing. `pkg install ffmpeg`, `sudo apt install ffmpeg`,
-`brew install ffmpeg`, `winget install Gyan.FFmpeg`. Unlike scrcpy, it works on
-Termux too. Without it nothing breaks: screenshots go full size, as before.
-
-**scrcpy does not work from Termux.** It is not in the default repo, and the
-X11 route does not get it running either; mirroring a phone onto the same phone
-is not what it is for. `adb-ai` says so plainly instead of handing you an SDL
-error, and everything else works there — on a phone, `adb-ai shot` is how you
-see a screen. To mirror, run `adb-ai` from a desktop on the same network.
-
-`adb-ai doctor` checks the lot at any time, and tells you how to fix whatever
-is missing on your system:
-
-```console
-$ adb-ai doctor
-adb-ai 0.1.0 on Linux (Linux-6.8.0-x86_64-with-glibc2.39)
-
-[ok  ] Python 3.12.3
-[ok  ] adb found
-       /usr/bin/adb
-[ok  ] Android Debug Bridge version 1.0.41
-[warn] no devices connected
-       'adb-ai scan' looks for them on your network
-[ok  ] config: /home/you/.config/adb-ai/config.json
-       default device: none set  |  aliases: none
-[ok  ] scrcpy found - scrcpy 3.1
-       /usr/bin/scrcpy
-
-ready to go.
-```
-
-If adb lives somewhere unusual, point `ADBAI_ADB` at the binary.
-
-## Install
+## Quick start
 
 ```bash
 git clone https://github.com/cyberpunk2183/adb-ai
@@ -136,12 +97,19 @@ pip install .       # if you already have adb and would rather do it yourself
 
 Add `--check` (`-Check` on Windows) to see what is missing without changing
 anything. No install at all is fine too — `python -m adbai ...` works straight
-from the clone.
+from the clone. Step-by-step for each system: **[docs/INSTALL.md](docs/INSTALL.md)**.
 
-Step-by-step for each system, including turning on debugging on the device:
-**[docs/INSTALL.md](docs/INSTALL.md)**.
+Then connect a device and try it:
 
-## Plug it into your agent
+```bash
+adb-ai doctor                             # is everything in place?
+adb-ai scan                               # find the device on your network
+adb-ai connect 192.168.0.42 --alias tv    # connect and remember it as "tv"
+adb-ai open youtube                       # launch an app
+adb-ai youtube "lofi hip hop"             # search, no on-screen keyboard
+```
+
+### Plug it into your agent
 
 This is the point of the project: one line, and your agent can drive your
 devices.
@@ -155,7 +123,14 @@ claude mcp add adb-ai -- adb-ai mcp
 **Claude Desktop** — `claude_desktop_config.json`
 
 ```json
-{ "mcpServers": { "adb-ai": { "command": "adb-ai", "args": ["mcp"] } } }
+{
+  "mcpServers": {
+    "adb-ai": {
+      "command": "adb-ai",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
 **Codex CLI** — `~/.codex/config.toml`
@@ -169,14 +144,48 @@ args = ["mcp"]
 **Cursor** — `~/.cursor/mcp.json`
 
 ```json
-{ "mcpServers": { "adb-ai": { "command": "adb-ai", "args": ["mcp"] } } }
+{
+  "mcpServers": {
+    "adb-ai": {
+      "command": "adb-ai",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
 Any other MCP client takes the same shape: run `adb-ai mcp`, talk JSON-RPC over
-stdio. Twenty-two tools arrive — scan, connect, keys, taps and swipes, apps,
-URLs, YouTube search, alarms, timers, volume, power, state, screenshots
-(returned as an image the model can look at), a live mirror of the screen for
-you to watch, and a full shell.
+stdio. Thirty tools arrive — including `adb_scan`, `adb_connect`, `adb_key`,
+`adb_tap`, `adb_open_app`, `adb_youtube_search`, `adb_state`, `adb_volume`,
+`adb_mirror`, `adb_screenshot` (returned as an image the model can actually
+look at), `adb_live` and `adb_steps` — covering scan, connect, keys, taps and
+swipes, apps, URLs, YouTube search, alarms, timers, volume, power, state,
+screenshots, a live mirror of the screen, a live view the agent watches
+([docs/LIVE.md](docs/LIVE.md)), several actions in one call, and a full shell.
+
+`adb_shell` runs **any** shell command on the device — `dumpsys`, `pm`, `am`,
+`settings`, `content`, the lot — as the shell user, with no root. That is
+deliberate: it is what makes an agent able to do the things the other tools do
+not cover. It is also the one tool that can change a device in ways you did not
+ask for, so if that is too much for your setup, switch it off:
+
+```json
+{
+  "mcpServers": {
+    "adb-ai": {
+      "command": "adb-ai",
+      "args": ["mcp"],
+      "env": { "ADBAI_NO_SHELL": "1" }
+    }
+  }
+}
+```
+
+Using Claude Code and prefer it to drive the CLI directly? Copy the skill:
+
+```bash
+mkdir -p ~/.claude/skills && cp -r skills/adb-ai ~/.claude/skills/
+```
 
 Then just ask, in whatever words you use at home:
 
@@ -185,13 +194,8 @@ Then just ask, in whatever words you use at home:
 > *what's on the living-room screen?*
 > *set an alarm for 7:30 on my phone*
 
-Using Claude Code and prefer it to drive the CLI directly? Copy the skill:
-
-```bash
-mkdir -p ~/.claude/skills && cp -r skills/adb-ai ~/.claude/skills/
-```
-
-Details, per-client paths and troubleshooting: **[docs/AGENTS.md](docs/AGENTS.md)**.
+Per-client paths and troubleshooting: **[docs/AGENTS.md](docs/AGENTS.md)** and
+[`skills/README.md`](skills/README.md).
 
 ## Turn on debugging on the device
 
@@ -224,90 +228,135 @@ This is the step people get stuck on.
 The first connection shows a dialog on the device asking you to allow this
 computer. Say yes and tick *always allow*, or nothing will connect.
 
+## Requirements
+
+**Python 3.9+** and the **`adb` binary**. That is all — `requirements.txt` is
+deliberately empty of packages, because everything here is standard library.
+But **adb is not a Python package**, so `pip` cannot install it:
+
+| System | Command |
+|---|---|
+| Termux | `pkg install android-tools` |
+| Debian/Ubuntu | `sudo apt install adb` |
+| Fedora | `sudo dnf install android-tools` |
+| Arch | `sudo pacman -S android-tools` |
+| macOS | `brew install android-platform-tools` |
+| Windows | `winget install Google.PlatformTools` |
+
+If adb lives somewhere unusual, point `ADBAI_ADB` at the binary.
+
+<details>
+<summary><strong>Optional: <code>scrcpy</code></strong> — only for <code>mirror</code> and <code>record</code> (not available on Termux)</summary>
+
+Needed only for `adb-ai mirror` and `adb-ai record` — watching the screen live
+in a window. Nothing else needs it.
+
+| System | Command |
+|---|---|
+| Debian/Ubuntu | `sudo apt install scrcpy` |
+| Fedora | `sudo dnf install scrcpy` |
+| Arch | `sudo pacman -S scrcpy` |
+| macOS | `brew install scrcpy` |
+| Windows | `winget install Genymobile.scrcpy` |
+| Termux | **not supported** — see below |
+
+**scrcpy does not work from Termux.** It is not in the default repo, and the
+X11 route does not get it running either; mirroring a phone onto the same phone
+is not what it is for. `adb-ai` says so plainly instead of handing you an SDL
+error, and everything else works there — on a phone, `adb-ai shot` is how you
+see a screen. To mirror, run `adb-ai` from a desktop on the same network.
+
+</details>
+
+<details>
+<summary><strong>Optional: <code>ffmpeg</code></strong> — smaller screenshots for agents</summary>
+
+With it, a screenshot that would be megabytes is scaled down before the model
+sees it — the picture arrives sooner and says the same thing. `pkg install
+ffmpeg`, `sudo apt install ffmpeg`, `brew install ffmpeg`, `winget install
+Gyan.FFmpeg`. Unlike scrcpy, it works on Termux too. Without it nothing breaks:
+screenshots go full size, as before.
+
+</details>
+
+<details>
+<summary>Sample <code>adb-ai doctor</code> output</summary>
+
+`adb-ai doctor` checks the lot at any time, and tells you how to fix whatever is
+missing on your system:
+
+```console
+$ adb-ai doctor
+adb-ai 0.1.0 on Linux (Linux-6.8.0-x86_64-with-glibc2.39)
+
+[ok  ] Python 3.12.3
+[ok  ] adb found
+       /usr/bin/adb
+[ok  ] Android Debug Bridge version 1.0.41
+[warn] no devices connected
+       'adb-ai scan' looks for them on your network
+[ok  ] config: /home/you/.config/adb-ai/config.json
+       default device: none set  |  aliases: none
+[ok  ] scrcpy found - scrcpy 3.1
+       /usr/bin/scrcpy
+
+ready to go.
+```
+
+</details>
+
 ## Commands
-
-```
-adb-ai devices                      list what adb knows about
-adb-ai scan [192.168.0.]            find devices on the local network
-                 --mirror           connect to the one found and watch it
-adb-ai pair                         pair an Android 11+ phone by QR code
-                 --png code.png     write the code to a file instead
-                 --mirror           open scrcpy the moment it connects
-adb-ai connect <ip> [--alias tv]    connect, optionally remember the name
-                 --mirror           open scrcpy once connected
-adb-ai use <alias|serial>           set the default device
-adb-ai alias [name] [target]        name a device, or list the names
-
-adb-ai key home | ok | play | ...   press keys, in order; -n repeats
-                 --pace 120         one call per key, for menus that drop them
-adb-ai keys                         list every key name
-adb-ai text "hello there"           type into the focused field
-
-adb-ai apps [--all]                 installed packages
-adb-ai open netflix                 launch by alias, package or fragment
-adb-ai close netflix                force-stop
-adb-ai url <url> [--app <pkg>]      open a URL or deep link
-adb-ai youtube <query>              search YouTube, no on-screen keyboard
-
-adb-ai state [--json]               foreground app, screen, playback
-adb-ai shot [out.png]               screenshot ('-' writes to stdout)
-                 --max-size 1024    scale it down (needs ffmpeg)
-adb-ai mirror [--view-only]         watch the screen live (needs scrcpy)
-adb-ai record [out.mp4]             record the screen, no window
-adb-ai volume up|down|mute|set N    volume
-adb-ai off | on                     sleep or wake the screen
-
-adb-ai doctor                       check Python, adb, devices and config
-adb-ai shell <cmd>                  raw adb shell, for anything not covered
-adb-ai mcp                          run the MCP server on stdio
-```
 
 Every command takes `-d <alias|serial>`; without it, the default device is used.
 `ADBAI_DEVICE` works too.
 
-## Use it from an AI agent
+**Devices and connection**
 
-### MCP server (Claude Desktop, Cursor, any MCP client)
+| Command | What it does |
+|---|---|
+| `adb-ai devices` | list what adb knows about |
+| `adb-ai scan [192.168.0.]` | find devices on the local network; `--mirror` connects to the one found and opens scrcpy |
+| `adb-ai pair` | pair an Android 11+ phone by QR code; `--png code.png` also writes the code to a file, `--mirror` opens scrcpy once connected |
+| `adb-ai connect <ip> [--alias tv]` | connect, optionally remember the name; `--mirror` opens scrcpy once connected |
+| `adb-ai use <alias\|serial>` | set the default device |
+| `adb-ai alias [name] [target]` | name a device, or list the names |
 
-```json
-{
-  "mcpServers": {
-    "adb-ai": {
-      "command": "adb-ai",
-      "args": ["mcp"]
-    }
-  }
-}
-```
+**Keys and text**
 
-In Claude Code: `claude mcp add adb-ai -- adb-ai mcp`.
+| Command | What it does |
+|---|---|
+| `adb-ai key home \| ok \| play \| ...` | press keys, in order; `-n` repeats, `--pace 120` sends one call per key for menus that drop them |
+| `adb-ai keys` | list every key name |
+| `adb-ai text "hello there"` | type into the focused field |
 
-Twenty-two tools, including `adb_scan`, `adb_connect`, `adb_key`, `adb_tap`,
-`adb_open_app`, `adb_mirror`,
-`adb_youtube_search`, `adb_state`, `adb_screenshot` and `adb_volume`. The
-screenshot comes back as an image the model can actually look at.
+**Apps**
 
-`adb_shell` runs **any** shell command on the device — `dumpsys`, `pm`, `am`,
-`settings`, `content`, the lot — as the shell user, with no root. That is
-deliberate: it is what makes an agent able to do the things the other tools
-do not cover. It is also the one tool that can change a device in ways you did
-not ask for, so if that is too much for your setup, switch it off:
+| Command | What it does |
+|---|---|
+| `adb-ai apps [--all]` | installed packages |
+| `adb-ai open netflix` | launch by alias, package or fragment |
+| `adb-ai close netflix` | force-stop |
+| `adb-ai url <url> [--app <pkg>]` | open a URL or deep link |
+| `adb-ai youtube <query>` | search YouTube, no on-screen keyboard |
 
-```json
-{ "mcpServers": { "adb-ai": {
-    "command": "adb-ai", "args": ["mcp"],
-    "env": { "ADBAI_NO_SHELL": "1" }
-} } }
-```
+**Screen, state and media**
 
-### Claude Code skill
+| Command | What it does |
+|---|---|
+| `adb-ai state [--json]` | foreground app, screen, playback |
+| `adb-ai shot [out.png]` | screenshot (`-` writes to stdout); `--max-size 1024` scales it down (needs ffmpeg) |
+| `adb-ai mirror [--view-only]` | watch the screen live (needs scrcpy) |
+| `adb-ai record [out.mp4]` | record the screen, no window |
+| `adb-ai volume up\|down\|mute\|set N` | volume |
+| `adb-ai off \| on` | sleep or wake the screen |
 
-```bash
-mkdir -p ~/.claude/skills && cp -r skills/adb-ai ~/.claude/skills/
-```
+**Diagnostics and escape hatches**
 
-Then just ask: *"pause the TV"*, *"what's on the living-room screen?"*, *"open
-Spotify and play something quiet"*. See [`skills/README.md`](skills/README.md).
+| Command | What it does |
+|---|---|
+| `adb-ai doctor` | check Python, adb, devices and config |
+| `adb-ai shell <cmd>` | raw adb shell, for anything not covered |
+| `adb-ai mcp` | run the MCP server on stdio |
 
 ## Why not just use `adb` directly?
 
@@ -359,12 +408,14 @@ Security policy and hardening checklist: **[SECURITY.md](SECURITY.md)**.
 ## Development
 
 ```bash
-python -m unittest discover -s tests    # 24 tests, no device needed
+python -m unittest discover -s tests
 ruff check .
 ```
 
-Pull requests welcome — especially app aliases for services outside Brazil and
-the US, and fixes for device quirks like the screenshot one above.
+The test suite needs no device connected. Contributions are welcome —
+especially app aliases for services outside Brazil and the US, and fixes for
+device quirks like the screenshot one above. See
+**[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## Licence
 
