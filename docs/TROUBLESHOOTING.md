@@ -80,6 +80,14 @@ it waits out the full minute, work down this list:
 4. **Android 10 or older, or a TV.** There is no pairing screen to scan with.
    TVs use port 5555 and `adb-ai connect` directly.
 
+### Paired, but "did not announce its debugging port"
+
+Pairing worked; only the second discovery (the debugging port) failed, usually
+because the router drops multicast. `adb-ai pair` now falls back to scanning
+ports 30000-50000 on the device's own address and connects to the one that
+answers. If that also finds nothing, read the port under *Wireless debugging >
+IP address & port* on the device and run `adb-ai connect <ip>:<port>`.
+
 ### Can I pair the phone that Termux is running on?
 
 Not with the QR — the camera cannot read the screen it is on. And Termux's adb

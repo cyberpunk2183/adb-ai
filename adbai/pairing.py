@@ -34,6 +34,7 @@ import socket
 import struct
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -43,6 +44,8 @@ PAIRING_SERVICE = "_adb-tls-pairing._tcp.local."
 CONNECT_SERVICE = "_adb-tls-connect._tcp.local."
 MDNS_GROUP = "224.0.0.251"
 MDNS_PORT = 5353
+# Android picks the wireless-debugging port at random in this range.
+PORT_RANGE = range(30000, 50001)
 
 
 @dataclass
@@ -297,6 +300,40 @@ def discover(
     return None
 
 
+def _port_open(host: str, port: int, timeout: float) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def probe_ports(host: str, ports=PORT_RANGE, timeout: float = 0.4, workers: int = 500) -> List[int]:
+    """TCP-connect scan of ``host`` for open ports, used when mDNS says nothing.
+
+    Some routers and Wi-Fi setups drop multicast, so the device never shows up
+    in discovery even though its port is open. We already know the device's IP
+    (it announced itself for pairing), so look at that one address.
+    """
+    ports = list(ports)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        flags = list(pool.map(lambda p: _port_open(host, p, timeout), ports))
+    return [p for p, ok in zip(ports, flags) if ok]
+
+
+def connect_by_probing(host: str, exclude: Tuple[int, ...] = ()) -> Optional[str]:
+    """Find the debugging port by scanning ``host`` and connect. Returns the address."""
+    for port in probe_ports(host):
+        if port in exclude:
+            continue
+        try:
+            adb.connect(f"{host}:{port}")
+            return f"{host}:{port}"
+        except adb.AdbError:
+            continue
+    return None
+
+
 # --- pairing ----------------------------------------------------------------
 
 
@@ -355,6 +392,14 @@ def pair_with_qr(
     # second one only once it trusts us.
     debug = discover(CONNECT_SERVICE, timeout=15.0)
     if debug is None:
+        # Multicast can be blocked while the port is perfectly reachable.
+        say("probing", "no announcement; looking for the debugging port on the device's address")
+        address = connect_by_probing(found.host, exclude=(found.port,))
+        if address:
+            result["connected"] = address
+            result["message"] = f"connected to {address}"
+            say("connected", str(result["message"]))
+            return result
         result["connected"] = None
         result["note"] = (
             "paired, but the device did not announce its debugging port in time. "

@@ -1416,3 +1416,30 @@ CALC_XML = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy
 <node index="2" text="" resource-id="calc:id/op_mul" class="android.widget.ImageView" content-desc="multiplicação" clickable="true" bounds="[100,0][200,100]" />
 <node index="3" text="6" resource-id="calc:id/digit_6" class="android.widget.TextView" content-desc="" clickable="true" bounds="[0,100][100,200]" />
 </hierarchy>"""
+
+
+class PairingProbeFallback(unittest.TestCase):
+    """mDNS can be blocked by the router; the device's port is still reachable."""
+
+    def _pair(self, probe_result):
+        creds = pairing.new_credentials()
+        found = pairing.Service("x", "192.168.0.9", 40000)
+
+        def fake_discover(service, **kw):
+            return found if service == pairing.PAIRING_SERVICE else None
+
+        with mock.patch.object(pairing, "discover", side_effect=fake_discover), \
+             mock.patch.object(pairing, "pair", return_value="Successfully paired"), \
+             mock.patch.object(pairing, "probe_ports", return_value=probe_result), \
+             mock.patch.object(pairing.adb, "connect", return_value="connected") as conn:
+            return pairing.pair_with_qr(creds), conn
+
+    def test_connects_by_probing_when_the_announcement_never_comes(self):
+        result, conn = self._pair([40000, 41234])
+        self.assertEqual(result["connected"], "192.168.0.9:41234")
+        conn.assert_called_once_with("192.168.0.9:41234")
+
+    def test_reports_the_manual_way_when_no_port_is_found(self):
+        result, _ = self._pair([])
+        self.assertIsNone(result["connected"])
+        self.assertIn("adb-ai connect", result["note"])
